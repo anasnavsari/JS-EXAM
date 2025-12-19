@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ADMIN </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+        }
+
+        header {
+            background: #799a51;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .form-section {
+            background: white;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 8px;
+        }
+
+        .form-section input, .form-section select {
+            padding: 8px;
+            margin: 5px;
+            width: 180px;
+        }
+
+        .form-section button {
+            padding: 8px 15px;
+            background: #7ce85b;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .controls {
+            margin: 20px;
+        }
+
+        .controls input, .controls select {
+            padding: 8px;
+            margin-right: 10px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .product {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .product img {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+        }
+
+        .product button {
+            margin: 3px;
+            padding: 5px 8px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .edit {
+            background: orange;
+        }
+
+        .delete {
+            background: red;
+        }
+
+        footer {
+            background: #222;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>A D M I N </h1>
+</header>
+
+
+<div class="form-section">
+    <h2>Add / Edit Product</h2>
+    <input type="hidden" id="productId">
+    <input type="text" id="title" placeholder="Product Title">
+    <input type="number" id="price" placeholder="Price">
+    <input type="text" id="image" placeholder="Image URL">
+    <input type="text" id="category" placeholder="Category">
+    <button onclick="addProduct()">Save Product</button>
+</div>
+
+
+<div class="controls">
+    <input type="text" id="search" placeholder="Search by title" onkeyup="displayProducts()">
+
+    <select onchange="sortProducts(this.value)">
+        <option value="">Sort by Price</option>
+        <option value="low">Low to High</option>
+        <option value="high">High to Low</option>
+    </select>
+
+    <select onchange="filterProducts(this.value)">
+        <option value="">All Categories</option>
+        <option value="Dairy">Dairy</option>
+        <option value="Grocery">Grocery</option>
+        <option value="Personal Care">Personal Care</option>
+    </select>
+</div>
+
+<div class="container" id="productList"></div>
+
+
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let currentCategory = "";
+let currentSort = "";
+
+function saveToLocalStorage() {
+    localStorage.setItem("products", JSON.stringify(products));
+}
+
+function addProduct() {
+    const id = document.getElementById("productId").value;
+    const title = document.getElementById("title").value.trim();
+    const price = document.getElementById("price").value;
+    const image = document.getElementById("image").value;
+    const category = document.getElementById("category").value;
+
+    if (!title || !price) {
+        alert("Title and Price are required");
+        return;
+    }
+
+    if (id) {
+        let product = products.find(p => p.id == id);
+        product.title = title;
+        product.price = price;
+        product.image = image;
+        product.category = category;
+    } else {
+        products.push({
+            id: Date.now(),
+            title,
+            price,
+            image,
+            category
+        });
+    }
+
+    saveToLocalStorage();
+    clearForm();
+    displayProducts();
+}
+
+function clearForm() {
+    document.getElementById("productId").value = "";
+    document.getElementById("title").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("image").value = "";
+    document.getElementById("category").value = "";
+}
+
+function displayProducts() {
+    const list = document.getElementById("productList");
+    list.innerHTML = "";
+
+    let filtered = [...products];
+
+    const searchText = document.getElementById("search").value.toLowerCase();
+    filtered = filtered.filter(p =>
+        p.title.toLowerCase().includes(searchText)
+    );
+
+    if (currentCategory) {
+        filtered = filtered.filter(p => p.category === currentCategory);
+    }
+
+    if (currentSort === "low") {
+        filtered.sort((a, b) => a.price - b.price);
+    }
+    if (currentSort === "high") {
+        filtered.sort((a, b) => b.price - a.price);
+    }
+
+    filtered.forEach(p => {
+        list.innerHTML += `
+        <div class="product">
+            <img src="${p.image || 'https://via.placeholder.com/150'}">
+            <h3>${p.title}</h3>
+            <p>₹${p.price}</p>
+            <p>${p.category}</p>
+            <button class="edit" onclick="editProduct(${p.id})">Edit</button>
+            <button class="delete" onclick="deleteProduct(${p.id})">Delete</button>
+        </div>`;
+    });
+}
+
+function editProduct(id) {
+    const product = products.find(p => p.id === id);
+    document.getElementById("productId").value = product.id;
+    document.getElementById("title").value = product.title;
+    document.getElementById("price").value = product.price;
+    document.getElementById("image").value = product.image;
+    document.getElementById("category").value = product.category;
+}
+
+function deleteProduct(id) {
+    products = products.filter(p => p.id !== id);
+    saveToLocalStorage();
+    displayProducts();
+}
+
+function sortProducts(value) {
+    currentSort = value;
+    displayProducts();
+}
+
+function filterProducts(value) {
+    currentCategory = value;
+    displayProducts();
+}
+
+displayProducts(); 
+</script>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sanjari Super Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #799a51;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .product {
+            background-color: white;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .product img {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+        }
+
+        .pname {
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .pprice {
+            color: green;
+            margin-bottom: 8px;
+        }
+
+        button {
+            background-color: #7ce85b;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        
+
+        .cart {
+            background-color: white;
+            margin: 20px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .cart h2 {
+            margin-top: 0;
+        }
+
+        footer {
+            background-color: #222;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Sanjari Super Store </h1>
+   
+</header>
+
+
+<div class="container">
+
+    <div class="product">
+        <img src="amul butter.jpg">
+        <p class="pname">Amul Butter</p>
+        <p class="pprice">₹60</p>
+        <button onclick="addToCart('Amul Butter',60)">Add to Cart</button>
+    </div>
+
+    <div class="product">
+        <img src="amul cream.jpg">
+        <p class="pname">Amul Cheese</p>
+        <p class="pprice">₹70</p>
+        <button onclick="addToCart('Amul Cheese',70)">Add to Cart</button>
+    </div>
+
+    <div class="product">
+        <img src="amul fresh cream.jpg">
+        <p class="pname">Amul Fresh Cream</p>
+        <p class="pprice">₹65</p>
+        <button onclick="addToCart('Amul Fresh Cream',65)">Add to Cart</button>
+    </div>
+
+    <div class="product">
+        <img src="ashirwad aata.jpg">
+        <p class="pname">Aashirvaad Atta</p>
+        <p class="pprice">₹320</p>
+        <button onclick="addToCart('Aashirvaad Atta',320)">Add to Cart</button>
+    </div>
+
+    <div class="product">
+        <img src="basmati rice.jpg">
+        <p class="pname">Basmati Rice</p>
+        <p class="pprice">₹450</p>
+        <button onclick="addToCart('Basmati Rice',450)">Add to Cart</button>
+    </div>
+
+    <div class="product">
+        <img src="channa daal.jpg">
+        <p class="pname">Chana Dal</p>
+        <p class="pprice">₹110</p>
+        <button onclick="addToCart('Chana Dal',110)">Add to Cart</button>
+    </div>
+
+    <div class="product">
+        <img src="shampoo.jpeg">
+        <p class="pname">Shampoo</p>
+        <p class="pprice">₹180</p>
+        <button onclick="addToCart('Shampoo',180)">Add to Cart</button>
+    </div>
+
+    <div class="product">
+        <img src="soap.jpeg">
+        <p class="pname">Bath Soap</p>
+        <p class="pprice">₹45</p>
+        <button onclick="addToCart('Soap',45)">Add to Cart</button>
+    </div>
+
+</div>
+
+
+<div class="cart">
+    <h2> Cart</h2>
+    <ul id="cartItems"></ul>
+    <h3>Total: ₹<span id="total">0</span></h3>
+    <button onclick="checkout()">Checkout</button>
+</div>
+
+
+
+<script>
+    let total = 0;
+
+    function addToCart(name, price) {
+        const cart = document.getElementById("cartItems");
+        const item = document.createElement("li");
+        item.textContent = name + " - ₹" + price;
+        cart.appendChild(item);
+
+        total += price;
+        document.getElementById("total").innerText = total;
+    }
+
+    function checkout() {
+        
+            alert("Thank you for shopping!\nTotal Amount: ₹" + total);
+            location.reload();
+        
+    }
+
+    
+</script>
+
+</body>
+</html>
